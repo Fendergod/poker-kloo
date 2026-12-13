@@ -385,7 +385,11 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font
 #stage.view-only #port-kbd-overlay { display: none !important; }
 
 
-/* === ISOLATED iOS SAFE-AREA & PWA MODULE === */
+/* === ISOLATED iOS SAFARI & PWA FIXES === */
+[onclick], .t-sw, .t-knob, .sp-btn, .m-btn {
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent;
+}
 #root {
   width: 100vw !important;
   height: 100dvh !important;
@@ -395,7 +399,12 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font
   padding-right: env(safe-area-inset-right, 0px) !important;
   box-sizing: border-box !important;
 }
-.sp-btn { bottom: calc(3.5% + env(safe-area-inset-bottom, 0px)) !important; }
+#splash {
+  top: env(safe-area-inset-top, 0px) !important;
+  bottom: env(safe-area-inset-bottom, 0px) !important;
+  left: env(safe-area-inset-left, 0px) !important;
+  right: env(safe-area-inset-right, 0px) !important;
+}
 </style>
 <!-- TURBO_HEAD -->
 <script>
@@ -1857,6 +1866,23 @@ exitLeaderView = function() {
 </script>
 <!-- TURBO_CLICK_ROUND1_END -->
 <script>
+// Разблокировка WebAudio / HTML5 Audio в iOS Safari при первом тапе по заставке
+(function() {
+  const unlock = () => {
+    document.querySelectorAll('audio').forEach(a => {
+      try { if (a.paused && a.dataset.autoplay) a.play().catch(()=>{}); } catch(e){}
+    });
+    if (window.AudioContext || window.webkitAudioContext) {
+      try {
+        const ctx = window._iosAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        window._iosAudioCtx = ctx;
+        if (ctx.state === 'suspended') ctx.resume();
+      } catch(e){}
+    }
+  };
+  document.addEventListener('touchstart', unlock, { passive: true });
+  document.addEventListener('click', unlock, { passive: true });
+})();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
