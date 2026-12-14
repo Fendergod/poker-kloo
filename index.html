@@ -2010,49 +2010,49 @@ html, body {
 })();
 </script>
 
-<script id="ios-v18-smart-grid">
+<script id="ios-v20-master-grid">
 (function() {
-  function updatePortGridRows() {
+  const targetNames = new Set([
+    "ЕДИНИЦЫ","ДВОЙКИ","ТРОЙКИ","ЧЕТВЕРКИ","ПЯТЕРКИ","ШЕСТЕРКИ",
+    "ПАРА","2 ПАРЫ","СЕТ","КАРЕ","ФУЛ ХАУС","СТРИТ-М","СТРИТ-Б","ПОКЕР","СУММА","ШАНС"
+  ]);
+
+  function applyPortGridAndFonts() {
     const pg = document.getElementById('port-grid');
     if (!pg) return;
+
     const kbdBtns = pg.querySelectorAll('.kp-btn, [data-kp]');
     let kbdVisible = false;
     kbdBtns.forEach(b => {
       if (b.offsetParent !== null && getComputedStyle(b).display !== 'none') kbdVisible = true;
     });
+
     if (kbdVisible) {
       pg.style.setProperty('grid-template-rows', '1.35fr 1.1fr repeat(23, minmax(0, 1fr))', 'important');
     } else {
-      pg.style.setProperty('grid-template-rows', '1.35fr 1.1fr repeat(15, minmax(0, 1fr)) 0.72fr 0.72fr 0.85fr 0.9fr', 'important');
+      // Все 17 строк игр (ЕДИНИЦЫ..ШАНС включая ШКОЛУ) получают абсолютно одинаковую эталонную высоту 1fr
+      pg.style.setProperty('grid-template-rows', '1.35fr 1.1fr repeat(17, minmax(0, 1fr)) 0.82fr 0.82fr 0.9fr 0.95fr', 'important');
     }
+
+    // Увеличиваем шрифт названий игр в Школе (ЕДИНИЦЫ–ШЕСТЕРКИ) и от ПАРА до ШАНС
+    pg.querySelectorAll('div, span').forEach(el => {
+      if (el.children.length === 0 && targetNames.has(el.textContent.trim())) {
+        el.style.setProperty('font-size', 'clamp(15px, 2.55vh, 22px)', 'important');
+        el.style.setProperty('line-height', '1.05', 'important');
+      }
+    });
   }
-  const gObs = new MutationObserver(updatePortGridRows);
+
+  const obs = new MutationObserver(applyPortGridAndFonts);
   window.addEventListener('DOMContentLoaded', () => {
-    updatePortGridRows();
+    applyPortGridAndFonts();
     const root = document.getElementById('root');
-    if (root) gObs.observe(root, { childList: true, subtree: true, attributes: true });
+    if (root) obs.observe(root, { childList: true, subtree: true, attributes: true });
+    setTimeout(applyPortGridAndFonts, 100);
+    setTimeout(applyPortGridAndFonts, 400);
   });
-  window.addEventListener('click', () => setTimeout(updatePortGridRows, 20), true);
+  window.addEventListener('click', () => setTimeout(applyPortGridAndFonts, 20), true);
 })();
 </script>
-
-<style id="ios-v19-font-boost">
-#stage.port .lbl-name,
-#stage.port .comb-name,
-#stage.port .row-name,
-#port-grid > div:nth-child(5n+1) span:first-child {
-  font-size: clamp(13px, 3.8vw, 18px) !important;
-  letter-spacing: 0.2px !important;
-}
-/* Не трогаем крупные заголовки ШКОЛА, БОНУС, ШТРАФ, ИТОГИ и мелкие подсказки в скобках */
-#stage.port .lbl-school,
-#stage.port .lbl-bonus,
-#stage.port .lbl-pen,
-#stage.port .lbl-tot,
-#stage.port .sub-hint,
-#stage.port small {
-  font-size: revert !important;
-}
-</style>
 </body>
 </html>
