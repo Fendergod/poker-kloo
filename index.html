@@ -401,6 +401,8 @@ html, body {
 #root {
   position: fixed !important;
   top: calc(env(safe-area-inset-top, 59px) + 20px) !important;
+  bottom: -34px !important;
+  height: calc(100vh - env(safe-area-inset-top, 59px) - 20px) !important;
   bottom: 0px !important;
   height: calc(100dvh - env(safe-area-inset-top, 59px) - 12px) !important;
   background: #000000 !important;
@@ -1207,10 +1209,10 @@ exitLeaderView = function() {
 };
 
 </script>
-<div id="rules-full-overlay">
+<div id="rules-full-overlay" style="top: calc(env(safe-area-inset-top, 59px) + 20px) !important; bottom: -36px !important; padding-bottom: 36px !important; height: auto !important; background: #FFF200 !important; display: flex !important; flex-direction: column !important;">
   <div class="rf-hdr">ПРАВИЛА ИГРЫ<button id="rules-close-btn" onclick="toggleRules()">✕</button></div>
   <div class="rf-sub">Игра состоит из "ШКОЛЫ" и остального набора игр.</div>
-  <div class="rf-list">
+  <div class="rf-list" style="flex: 1 1 auto !important; height: auto !important; max-height: none !important; background: #FFF200 !important;">
     <div><span class="rf-red">ШКОЛА</span> - состоит из <b>6</b> классов. Чтобы закончить класс, необходимо выкинуть <b>3</b> одинаковых кубика за <b>3</b> попытки (откладывая нужные). Если меньше <b>3</b>-х одинаковых - записывается минус .<br>Если больше <b>3</b>-х одинаковых кубиков - пишут плюс (см. в таблице).<br>При окончании школы на "<b>-11 и больше</b>" - будет штраф .<br>При "<b>+11 и больше</b>" - заработаете бонус.</div>
     <div><span class="rf-red">ПАРА</span> - две кости одной цифры. Количество очков умноженное на <b>2</b> (естественно, все стараются записать в пару две шестёрки - <b>12</b> очков, причём, выброшенные с первого раза - т.е. <b>24</b> очка, т.е. если после первого броска высыпало две шестёрки, то лучше сразу записать Пару).</div>
     <div><span class="rf-red">ДВЕ ПАРЫ</span> - тоже, что и Пара, только нужно выбросить за ход - две разных(!) пары (две одинаковые - это Каре). Максимальное число очков - <b>6*2+5*2=22</b>. А если с первого раза - <b>44</b>.</div>
