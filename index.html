@@ -2295,5 +2295,33 @@ html, body {
   window.addEventListener("orientationchange", () => { setTimeout(recoverPortrait, 120); setTimeout(recoverPortrait, 320); });
 })();
 </script>
+
+<style id="ios-v35-dice-column-lock">
+#port-grid {
+  grid-template-columns: 48% repeat(4, 13%) !important;
+}
+#port-grid .lbl-cell.lbl-yel {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 3px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+#port-grid .lbl-dice {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  margin-left: auto !important;
+  flex-shrink: 0 !important;
+  gap: 0px !important;
+}
+#port-grid .lbl-dice svg {
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+</style>
 </body>
 </html>
