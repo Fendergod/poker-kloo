@@ -1,7 +1,7 @@
 {
   "name": "Покер Kloo",
   "short_name": "Покер Kloo",
-  "start_url": "./index.html?v=31",
+  "start_url": "./index.html?v=32",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#000000",

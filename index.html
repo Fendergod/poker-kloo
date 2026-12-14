@@ -750,6 +750,7 @@ function adjustAllNames() {
 }
 
 function fitStage() {
+  if (window.innerWidth > window.innerHeight) return;
   const rootEl = document.getElementById('root');
   let W = (rootEl && rootEl.clientWidth) ? rootEl.clientWidth : window.innerWidth;
   let H = (rootEl && rootEl.clientHeight) ? rootEl.clientHeight : window.innerHeight;
@@ -771,6 +772,10 @@ function fitStage() {
   if (isPort) {
     const rLbl = document.getElementById("port-rnd-lbl"), gLbl = document.getElementById("port-gt-lbl"), dark = getCfg().theme === "dark";
     if (rLbl) { rLbl.style.fontSize = Math.floor(rowH*0.72)+"px"; gLbl.style.fontSize = Math.floor(rowH*0.86)+"px"; }
+    const pgNow = document.getElementById("port-grid");
+    if (pgNow && portKbdVis && !portKbdLock) {
+      pgNow.style.setProperty("grid-template-rows", "1.35fr 1.1fr repeat(23, minmax(0, 1fr))", "important");
+    }
     const bEl = document.getElementById("calc-BONUS-p0"), kbd = document.getElementById("port-kbd-overlay");
     if (bEl && kbd) {
       const sR = st.getBoundingClientRect(), bR = bEl.getBoundingClientRect();
@@ -919,6 +924,7 @@ function adjustAllNames() {
 }
 
 function fitStage() {
+  if (window.innerWidth > window.innerHeight) return;
   const rootEl = document.getElementById('root'); const W = (rootEl && rootEl.clientWidth) ? rootEl.clientWidth : window.innerWidth, H = (rootEl && rootEl.clientHeight) ? rootEl.clientHeight : window.innerHeight, isPort = (getCfg().orient === "portrait");
   const st = document.getElementById("stage");
   st.style.width = W + "px"; st.style.height = H + "px";
@@ -930,6 +936,10 @@ function fitStage() {
   if (isPort) {
     const rLbl = document.getElementById("port-rnd-lbl"), gLbl = document.getElementById("port-gt-lbl"), dark = getCfg().theme === "dark";
     if (rLbl) { rLbl.style.fontSize = Math.floor(rowH*0.72)+"px"; gLbl.style.fontSize = Math.floor(rowH*0.86)+"px"; }
+    const pgNow = document.getElementById("port-grid");
+    if (pgNow && portKbdVis && !portKbdLock) {
+      pgNow.style.setProperty("grid-template-rows", "1.35fr 1.1fr repeat(23, minmax(0, 1fr))", "important");
+    }
     const bEl = document.getElementById("calc-BONUS-p0"), kbd = document.getElementById("port-kbd-overlay");
     if (bEl && kbd) {
       const sR = st.getBoundingClientRect(), bR = bEl.getBoundingClientRect();
@@ -2258,6 +2268,31 @@ html, body {
     setTimeout(function() { if (typeof fitStage === "function") fitStage(); }, 150);
     setTimeout(function() { if (typeof fitStage === "function") fitStage(); }, 400);
   });
+})();
+</script>
+
+<style id="ios-v32-dice-clamp">
+#port-grid > div:nth-child(5n+1) {
+  overflow: hidden !important;
+  max-width: 100% !important;
+}
+</style>
+<script id="ios-v32-rotate-recover">
+(function() {
+  let wasLandscape = window.innerWidth > window.innerHeight;
+  function recoverPortrait() {
+    const isLand = window.innerWidth > window.innerHeight;
+    if (wasLandscape && !isLand) {
+      window.scrollTo(0, 0);
+      const rootEl = document.getElementById("root");
+      if (rootEl) rootEl.scrollLeft = 0;
+      if (typeof buildUI === "function") buildUI();
+      if (typeof fitStage === "function") fitStage();
+    }
+    wasLandscape = isLand;
+  }
+  window.addEventListener("resize", () => setTimeout(recoverPortrait, 60));
+  window.addEventListener("orientationchange", () => setTimeout(recoverPortrait, 120));
 })();
 </script>
 </body>
