@@ -2055,19 +2055,15 @@ html, body {
 })();
 </script>
 
-<script id="ios-v21-dbltap-fix">
+<script id="ios-v22-dbltap-fix">
 (function() {
-  let lastCellKey = "";
-  let lastCellTime = 0;
+  // 1. Двойной тап по круглой кнопке клавиатуры (#port-kbd-btn) -> блокировка клавиатуры
   let lastKbdBtnTime = 0;
-
   document.addEventListener("touchend", function(e) {
-    const now = Date.now();
-
-    // 1. Двойной тап по круглой кнопке клавиатуры (#port-kbd-btn) -> блокировка клавиатуры
     const kbdBtn = e.target.closest("#port-kbd-btn");
     if (kbdBtn) {
-      if (now - lastKbdBtnTime < 340) {
+      const now = Date.now();
+      if (now - lastKbdBtnTime < 380) {
         e.preventDefault();
         e.stopPropagation();
         lastKbdBtnTime = 0;
@@ -2075,45 +2071,42 @@ html, body {
       } else {
         lastKbdBtnTime = now;
       }
-      return;
-    }
-
-    // 2. Двойной тап по игровой ячейке -> onCellDblClick(r, c) без выдвижения клавиатуры
-    let r = null, c = null;
-    const cellData = e.target.closest("[data-r][data-c]");
-    const cellOnclick = e.target.closest("[onclick*='onPortCellClick'], [onclick*='selectCell']");
-
-    if (cellData) {
-      r = parseInt(cellData.getAttribute("data-r"), 10);
-      c = parseInt(cellData.getAttribute("data-c"), 10);
-    } else if (cellOnclick) {
-      const oc = cellOnclick.getAttribute("onclick") || "";
-      const mPort = oc.match(/onPortCellClick\(\s*(\d+)\s*,\s*(\d+)\s*\)/);
-      const mLand = oc.match(/selectCell\(\s*(\d+)\s*,\s*(\d+)\s*\)/);
-      if (mPort) {
-        r = parseInt(mPort[1], 10);
-        const p = parseInt(mPort[2], 10);
-        c = p * 3 + (typeof portRound !== "undefined" ? portRound : 0);
-      } else if (mLand) {
-        r = parseInt(mLand[1], 10);
-        c = parseInt(mLand[2], 10);
-      }
-    }
-
-    if (r !== null && c !== null && !isNaN(r) && !isNaN(c)) {
-      const key = r + "_" + c;
-      if (key === lastCellKey && (now - lastCellTime < 340)) {
-        e.preventDefault();
-        e.stopPropagation();
-        lastCellKey = "";
-        lastCellTime = 0;
-        if (typeof onCellDblClick === "function") onCellDblClick(r, c);
-      } else {
-        lastCellKey = key;
-        lastCellTime = now;
-      }
     }
   }, { capture: true, passive: false });
+
+  // 2. Двойной тап по любой игровой ячейке -> перехватываем прямо внутри onPortCellClick(r, p)
+  function wrapPortCellDblTap() {
+    if (typeof onPortCellClick !== "function" || onPortCellClick._iosWrapped) return;
+    const _origPortClick = onPortCellClick;
+    let lastR = -1, lastP = -1, lastTime = 0;
+
+    onPortCellClick = function(r, p) {
+      const now = Date.now();
+      if (r === lastR && p === lastP && (now - lastTime < 420)) {
+        lastR = -1; lastP = -1; lastTime = 0;
+        if (typeof _portTapTimer !== "undefined") clearTimeout(_portTapTimer);
+        portKbdVis = false;
+        const pk = document.getElementById("port-kbd-overlay");
+        if (pk) pk.style.display = "none";
+        const c = p * 3 + (typeof portRound !== "undefined" ? portRound : 0);
+        if (typeof onCellDblClick === "function") {
+          onCellDblClick(r, c);
+        }
+        return;
+      }
+      lastR = r;
+      lastP = p;
+      lastTime = now;
+      _origPortClick(r, p);
+    };
+    onPortCellClick._iosWrapped = true;
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    wrapPortCellDblTap();
+    setTimeout(wrapPortCellDblTap, 150);
+    setTimeout(wrapPortCellDblTap, 500);
+  });
 })();
 </script>
 </body>
