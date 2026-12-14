@@ -1229,7 +1229,7 @@ exitLeaderView = function() {
 </div>
 
 
-<!-- ПЛАГИН: Переключатель "СУММА С 1-Й РУКИ: ДА / НЕТ" -->
+<!-- ПЛАГИН: Переключатель "С 1-Й РУКИ<br>СУММА : ДА / НЕТ" -->
 <script>
 (function() {
   const Y = [0, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60];
@@ -1254,7 +1254,7 @@ exitLeaderView = function() {
     if (!box || !btn || document.getElementById("sw-sum-hand")) return;
     const row = document.createElement("div");
     row.className = "t-row";
-    row.innerHTML = `<div id="lbl-sum-yes" class="t-lbl left">СУММА С 1-Й РУКИ: ДА</div><div id="sw-sum-hand" class="t-sw"><div class="t-knob"></div></div><div id="lbl-sum-no" class="t-lbl right">СУММА С 1-Й РУКИ: НЕТ</div>`;
+    row.innerHTML = `<div id="lbl-sum-yes" class="t-lbl left">С 1-Й РУКИ<br>СУММА : ДА</div><div id="sw-sum-hand" class="t-sw"><div class="t-knob"></div></div><div id="lbl-sum-no" class="t-lbl right">С 1-Й РУКИ<br>СУММА : НЕТ</div>`;
     row.querySelector("#sw-sum-hand").addEventListener("click", function() {
       if (typeof getCfg === "function" && typeof setCfg === "function") {
         setCfg({ sumAnyHand: !getCfg().sumAnyHand });
@@ -2182,5 +2182,18 @@ html, body {
   });
 })();
 </script>
+
+<style id="ios-v24-tgl-align">
+#modal-settings .set-row > span:first-child,
+#modal-settings .set-row > div:first-child {
+  text-align: right !important;
+  line-height: 1.25 !important;
+}
+#modal-settings .set-row > span:last-child,
+#modal-settings .set-row > div:last-child {
+  text-align: left !important;
+  line-height: 1.25 !important;
+}
+</style>
 </body>
 </html>
