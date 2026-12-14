@@ -776,11 +776,10 @@ function fitStage() {
     if (pgNow && portKbdVis && !portKbdLock) {
       pgNow.style.setProperty("grid-template-rows", "1.35fr 1.1fr repeat(23, minmax(0, 1fr))", "important");
     }
-    const bEl = document.getElementById("calc-BONUS-p0"), kbd = document.getElementById("port-kbd-overlay");
-    if (bEl && kbd) {
-      const sR = st.getBoundingClientRect(), bR = bEl.getBoundingClientRect();
-      const kh = Math.max(60, sR.bottom - bR.top);
-      kbd.style.top = (bR.top - sR.top) + "px";
+    const kbd = document.getElementById("port-kbd-overlay");
+    if (kbd) {
+      const kh = Math.round(H * (3.35 / 23));
+      kbd.style.top = (H - kh) + "px";
       kbd.style.bottom = "0px";
       kbd.style.height = kh + "px";
       if (!kbd._recalcDone) {
@@ -940,11 +939,10 @@ function fitStage() {
     if (pgNow && portKbdVis && !portKbdLock) {
       pgNow.style.setProperty("grid-template-rows", "1.35fr 1.1fr repeat(23, minmax(0, 1fr))", "important");
     }
-    const bEl = document.getElementById("calc-BONUS-p0"), kbd = document.getElementById("port-kbd-overlay");
-    if (bEl && kbd) {
-      const sR = st.getBoundingClientRect(), bR = bEl.getBoundingClientRect();
-      const kh = Math.max(60, sR.bottom - bR.top);
-      kbd.style.top = (bR.top - sR.top) + "px";
+    const kbd = document.getElementById("port-kbd-overlay");
+    if (kbd) {
+      const kh = Math.round(H * (3.35 / 23));
+      kbd.style.top = (H - kh) + "px";
       kbd.style.bottom = "0px";
       kbd.style.height = kh + "px";
       kbd.querySelectorAll(".vkey").forEach(el => el.style.fontSize = Math.floor(kh * 0.34) + "px");
@@ -2275,6 +2273,12 @@ html, body {
 #port-grid > div:nth-child(5n+1) {
   overflow: hidden !important;
   max-width: 100% !important;
+  padding-right: 4px !important;
+  box-sizing: border-box !important;
+}
+#port-grid > div:nth-child(5n+1) svg,
+#port-grid > div:nth-child(5n+1) img {
+  max-width: 96% !important;
 }
 </style>
 <script id="ios-v32-rotate-recover">
@@ -2292,7 +2296,7 @@ html, body {
     wasLandscape = isLand;
   }
   window.addEventListener("resize", () => setTimeout(recoverPortrait, 60));
-  window.addEventListener("orientationchange", () => setTimeout(recoverPortrait, 120));
+  window.addEventListener("orientationchange", () => { setTimeout(recoverPortrait, 120); setTimeout(recoverPortrait, 320); });
 })();
 </script>
 </body>
