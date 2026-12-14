@@ -1,4 +1,4 @@
-const CACHE_NAME = 'poker-kloo-v39';
+const CACHE_NAME = 'poker-kloo-v40';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
 });
