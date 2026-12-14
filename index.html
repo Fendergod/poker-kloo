@@ -21,7 +21,7 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font
 #splash { position: fixed; inset: 0; background: #000; z-index: 900; display: flex; align-items: center; justify-content: center; }
 #splash img { width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
 #splash-hint {
-  position: absolute; left: 18%; right: 18%; bottom: 3.5%; height: 11%; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.15;
+  position: absolute; left: 18%; right: 18%; bottom: 5.2%; height: 11%; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.15;
   font-size: clamp(14px, 2.3vh, 26px); font-weight: bold; letter-spacing: 2px;
   color: #F5D77F; text-shadow: 2px 2px 4px #000; pointer-events: none;
   animation: pulseHint 2.2s infinite ease-in-out;
@@ -396,11 +396,21 @@ html, body {
   padding: 0 !important;
   overflow: hidden !important;
 }
-#root, #rules-full-overlay {
+[onclick*="exitChoice('menu')"], [onclick*='exitChoice("menu")'] { display: none !important; }
+#root {
   position: fixed !important;
   top: calc(env(safe-area-inset-top, 59px) + 12px) !important;
   bottom: env(safe-area-inset-bottom, 0px) !important;
   height: auto !important;
+  background: #000000 !important;
+  box-shadow: 0 0 0 100vmax #000000 !important;
+}
+#rules-full-overlay {
+  position: fixed !important;
+  top: calc(env(safe-area-inset-top, 59px) + 12px) !important;
+  bottom: 0px !important;
+  height: auto !important;
+  box-shadow: 0 0 0 100vmax #000000 !important;
   left: env(safe-area-inset-left, 0px) !important;
   right: env(safe-area-inset-right, 0px) !important;
   width: auto !important;
@@ -723,7 +733,7 @@ function buildUI() {
 
 function adjustPlayerFont(inp) {
   if (!inp) return;
-  const H = window.innerHeight, isPort = (getCfg().orient === "portrait");
+  const rootEl = document.getElementById('root'); const H = (rootEl && rootEl.clientHeight) ? rootEl.clientHeight : window.innerHeight, isPort = (getCfg().orient === "portrait");
   const rowH = H / 23;
   const maxPt = Math.floor(rowH * (isPort ? 0.72 : 1.12));
   const availW = Math.max(24, inp.clientWidth - 6);
@@ -736,7 +746,7 @@ function adjustAllNames() {
 }
 
 function fitStage() {
-  const W = window.innerWidth, H = window.innerHeight, isPort = (getCfg().orient === "portrait");
+  const rootEl = document.getElementById('root'); const W = (rootEl && rootEl.clientWidth) ? rootEl.clientWidth : window.innerWidth, H = (rootEl && rootEl.clientHeight) ? rootEl.clientHeight : window.innerHeight, isPort = (getCfg().orient === "portrait");
   const st = document.getElementById("stage");
   st.style.width = W + "px"; st.style.height = H + "px";
   const rowH = H / 23, cellFs = Math.max(14, Math.floor(rowH * 0.86));
@@ -878,7 +888,7 @@ function buildUI() {
 
 function adjustPlayerFont(inp) {
   if (!inp) return;
-  const H = window.innerHeight, isPort = (getCfg().orient === "portrait");
+  const rootEl = document.getElementById('root'); const H = (rootEl && rootEl.clientHeight) ? rootEl.clientHeight : window.innerHeight, isPort = (getCfg().orient === "portrait");
   const rowH = H / 23;
   const maxPt = Math.floor(rowH * (isPort ? 0.72 : 1.12));
   const availW = Math.max(24, inp.clientWidth - 6);
@@ -891,7 +901,7 @@ function adjustAllNames() {
 }
 
 function fitStage() {
-  const W = window.innerWidth, H = window.innerHeight, isPort = (getCfg().orient === "portrait");
+  const rootEl = document.getElementById('root'); const W = (rootEl && rootEl.clientWidth) ? rootEl.clientWidth : window.innerWidth, H = (rootEl && rootEl.clientHeight) ? rootEl.clientHeight : window.innerHeight, isPort = (getCfg().orient === "portrait");
   const st = document.getElementById("stage");
   st.style.width = W + "px"; st.style.height = H + "px";
   const rowH = H / 23, cellFs = Math.max(14, Math.floor(rowH * 0.86));
