@@ -782,10 +782,7 @@ function fitStage() {
       kbd.style.top = (H - kh) + "px";
       kbd.style.bottom = "0px";
       kbd.style.height = kh + "px";
-      if (!kbd._recalcDone) {
-        kbd._recalcDone = true;
-        requestAnimationFrame(() => { fitStage(); kbd._recalcDone = false; });
-      }
+
       kbd.querySelectorAll(".vkey").forEach(el => el.style.fontSize = Math.floor(kh * 0.34) + "px");
     }
   }
@@ -2065,11 +2062,16 @@ html, body {
     });
   }
 
-  const obs = new MutationObserver(applyPortGridAndFonts);
+  let _v20Scheduled = false;
+  const obs = new MutationObserver(() => {
+    if (_v20Scheduled) return;
+    _v20Scheduled = true;
+    requestAnimationFrame(() => { _v20Scheduled = false; applyPortGridAndFonts(); });
+  });
   window.addEventListener('DOMContentLoaded', () => {
     applyPortGridAndFonts();
     const root = document.getElementById('root');
-    if (root) obs.observe(root, { childList: true, subtree: true, attributes: true });
+    if (root) obs.observe(root, { childList: true, subtree: true });
     setTimeout(applyPortGridAndFonts, 100);
     setTimeout(applyPortGridAndFonts, 400);
   });
@@ -2324,32 +2326,6 @@ html, body {
 }
 </style>
 
-<style id="ios-v35-dice-column-lock">
-#port-grid {
-  grid-template-columns: 48% repeat(4, 13%) !important;
-}
-#port-grid .lbl-cell.lbl-yel {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  padding: 0 3px !important;
-  box-sizing: border-box !important;
-  overflow: hidden !important;
-  width: 100% !important;
-  max-width: 100% !important;
-}
-#port-grid .lbl-dice {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: flex-end !important;
-  margin-left: auto !important;
-  flex-shrink: 0 !important;
-  gap: 0px !important;
-}
-#port-grid .lbl-dice svg {
-  display: block !important;
-  flex-shrink: 0 !important;
-}
-</style>
+
 </body>
 </html>
