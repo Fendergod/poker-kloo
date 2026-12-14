@@ -2021,18 +2021,20 @@ html, body {
     const pg = document.getElementById('port-grid');
     if (!pg) return;
 
-    const kbdEl = document.getElementById('port-kbd-overlay');
-    const kbdVisible = Boolean(
-      (typeof portKbdVis !== 'undefined' && portKbdVis && !(typeof portKbdLock !== 'undefined' && portKbdLock)) ||
-      (kbdEl && kbdEl.style.display === 'grid')
-    );
+    const kbdBtns = pg.querySelectorAll('.kp-btn, [data-kp]');
+    let kbdVisible = false;
+    kbdBtns.forEach(b => {
+      if (b.offsetParent !== null && getComputedStyle(b).display !== 'none') kbdVisible = true;
+    });
 
     if (kbdVisible) {
       pg.style.setProperty('grid-template-rows', '1.35fr 1.1fr repeat(23, minmax(0, 1fr))', 'important');
     } else {
+      // Все 17 строк игр (ЕДИНИЦЫ..ШАНС включая ШКОЛУ) получают абсолютно одинаковую эталонную высоту 1fr
       pg.style.setProperty('grid-template-rows', '1.35fr 1.1fr repeat(17, minmax(0, 1fr)) 0.82fr 0.82fr 0.9fr 0.95fr', 'important');
     }
 
+    // Увеличиваем шрифт названий игр в Школе (ЕДИНИЦЫ–ШЕСТЕРКИ) и от ПАРА до ШАНС
     pg.querySelectorAll('div, span').forEach(el => {
       if (el.children.length === 0 && targetNames.has(el.textContent.trim())) {
         el.style.setProperty('font-size', 'clamp(15px, 2.55vh, 22px)', 'important');
@@ -2049,22 +2051,7 @@ html, body {
     setTimeout(applyPortGridAndFonts, 100);
     setTimeout(applyPortGridAndFonts, 400);
   });
-
-  // При нажатии на кнопку солнца (смена темы) повторяем скрытие/открытие клавиатуры, если она была открыта
-  document.addEventListener('click', (e) => {
-    const kbdBtn = e.target.closest('#port-kbd-overlay button, #port-kbd-overlay .kp-btn, #port-kbd-overlay [data-kp]');
-    if (kbdBtn && kbdBtn.innerHTML.includes('circle cx="18" cy="18"')) {
-      setTimeout(() => {
-        if (typeof portKbdVis !== 'undefined' && portKbdVis && typeof togglePortKbd === 'function') {
-          togglePortKbd();
-          togglePortKbd();
-        }
-        applyPortGridAndFonts();
-      }, 20);
-      return;
-    }
-    setTimeout(applyPortGridAndFonts, 20);
-  }, true);
+  window.addEventListener('click', () => setTimeout(applyPortGridAndFonts, 20), true);
 })();
 </script>
 
@@ -2225,5 +2212,27 @@ html, body {
 }
 </style>
 
+<script id="ios-v29-sun-fix">
+(function() {
+  function wrapThemeToggle() {
+    if (typeof toggleThemeSetting !== "function" || toggleThemeSetting._v29Wrapped) return;
+    const _origTheme = toggleThemeSetting;
+    toggleThemeSetting = function() {
+      const wasOpen = (typeof portKbdVis !== "undefined" && portKbdVis && !(typeof portKbdLock !== "undefined" && portKbdLock));
+      _origTheme.apply(this, arguments);
+      if (wasOpen && typeof togglePortKbd === "function") {
+        setTimeout(() => {
+          togglePortKbd();
+          togglePortKbd();
+        }, 10);
+      }
+    };
+    toggleThemeSetting._v29Wrapped = true;
+  }
+
+  window.addEventListener("DOMContentLoaded", wrapThemeToggle);
+  setTimeout(wrapThemeToggle, 100);
+})();
+</script>
 </body>
 </html>
