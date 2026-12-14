@@ -2023,7 +2023,7 @@ html, body {
     if (kbdVisible) {
       pg.style.setProperty('grid-template-rows', '1.35fr 1.1fr repeat(23, minmax(0, 1fr))', 'important');
     } else {
-      pg.style.setProperty('grid-template-rows', '1.35fr 1.1fr repeat(19, minmax(0, 1fr))', 'important');
+      pg.style.setProperty('grid-template-rows', '1.35fr 1.1fr repeat(15, minmax(0, 1fr)) 0.72fr 0.72fr 0.85fr 0.9fr', 'important');
     }
   }
   const gObs = new MutationObserver(updatePortGridRows);
@@ -2035,5 +2035,24 @@ html, body {
   window.addEventListener('click', () => setTimeout(updatePortGridRows, 20), true);
 })();
 </script>
+
+<style id="ios-v19-font-boost">
+#stage.port .lbl-name,
+#stage.port .comb-name,
+#stage.port .row-name,
+#port-grid > div:nth-child(5n+1) span:first-child {
+  font-size: clamp(13px, 3.8vw, 18px) !important;
+  letter-spacing: 0.2px !important;
+}
+/* Не трогаем крупные заголовки ШКОЛА, БОНУС, ШТРАФ, ИТОГИ и мелкие подсказки в скобках */
+#stage.port .lbl-school,
+#stage.port .lbl-bonus,
+#stage.port .lbl-pen,
+#stage.port .lbl-tot,
+#stage.port .sub-hint,
+#stage.port small {
+  font-size: revert !important;
+}
+</style>
 </body>
 </html>
