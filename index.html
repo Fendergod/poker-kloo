@@ -750,7 +750,17 @@ function adjustAllNames() {
 }
 
 function fitStage() {
-  const rootEl = document.getElementById('root'); const W = (rootEl && rootEl.clientWidth) ? rootEl.clientWidth : window.innerWidth, H = (rootEl && rootEl.clientHeight) ? rootEl.clientHeight : window.innerHeight, isPort = (getCfg().orient === "portrait");
+  const rootEl = document.getElementById('root');
+  let W = (rootEl && rootEl.clientWidth) ? rootEl.clientWidth : window.innerWidth;
+  let H = (rootEl && rootEl.clientHeight) ? rootEl.clientHeight : window.innerHeight;
+  if (W > H) { const tmp = W; W = H; H = tmp; }
+  const isPort = true;
+  const pgPre = document.getElementById('port-grid');
+  const pkPre = document.getElementById('port-kbd-overlay');
+  if (pgPre) {
+    const kVis = Boolean((typeof portKbdVis !== 'undefined' && portKbdVis && !(typeof portKbdLock !== 'undefined' && portKbdLock)) || (pkPre && pkPre.style.display === 'grid'));
+    pgPre.style.setProperty('grid-template-rows', kVis ? '1.35fr 1.1fr repeat(23, minmax(0, 1fr))' : '1.35fr 1.1fr repeat(17, minmax(0, 1fr)) 0.82fr 0.82fr 0.9fr 0.95fr', 'important');
+  }
   const st = document.getElementById("stage");
   st.style.width = W + "px"; st.style.height = H + "px";
   const rowH = H / 23, cellFs = Math.max(14, Math.floor(rowH * 0.86));
@@ -768,6 +778,10 @@ function fitStage() {
       kbd.style.top = (bR.top - sR.top) + "px";
       kbd.style.bottom = "0px";
       kbd.style.height = kh + "px";
+      if (!kbd._recalcDone) {
+        kbd._recalcDone = true;
+        requestAnimationFrame(() => { fitStage(); kbd._recalcDone = false; });
+      }
       kbd.querySelectorAll(".vkey").forEach(el => el.style.fontSize = Math.floor(kh * 0.34) + "px");
     }
   }
@@ -2212,68 +2226,38 @@ html, body {
 }
 </style>
 
-<style id="ios-v30-portrait-lock-css">
+<style id="ios-v31-hard-portrait">
 @media screen and (orientation: landscape) {
-  html, body {
+  #splash {
     position: fixed !important;
     width: 100vh !important;
     height: 100vw !important;
     top: 50% !important;
     left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
     transform: translate(-50%, -50%) rotate(-90deg) !important;
     transform-origin: center center !important;
-    overflow: hidden !important;
+  }
+  #root {
+    position: fixed !important;
+    width: calc(100vh - env(safe-area-inset-left, 59px) - 20px) !important;
+    height: 100vw !important;
+    top: 50% !important;
+    left: calc(50% + (env(safe-area-inset-left, 59px) + 20px) / 2) !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) rotate(-90deg) !important;
+    transform-origin: center center !important;
   }
 }
 </style>
-<script id="ios-v30-master-script">
+<script id="ios-v31-orient-guard">
 (function() {
-  // 1. Жёстко блокируем горизонтальный режим с самой первой миллисекунды загрузки (заставка + игра)
-  try {
-    const raw = localStorage.getItem("poker_cfg");
-    const cfg = raw ? JSON.parse(raw) : {};
-    cfg.orient = "portrait";
-    localStorage.setItem("poker_cfg", JSON.stringify(cfg));
-  } catch (e) {}
-
-  if (typeof getCfg === "function") {
-    const _origGetCfgOrient = getCfg;
-    getCfg = function() {
-      const c = _origGetCfgOrient();
-      c.orient = "portrait";
-      return c;
-    };
-  }
-  if (typeof setCfg === "function") {
-    const _origSetCfgOrient = setCfg;
-    setCfg = function(patch) {
-      if (patch && typeof patch === "object") patch.orient = "portrait";
-      return _origSetCfgOrient(patch);
-    };
-  }
-  if (screen.orientation && screen.orientation.lock) {
-    screen.orientation.lock("portrait").catch(() => {});
-  }
-
-  // 2. Перехватываем toggleThemeSetting() (кнопка солнца): мгновенно переоткрываем клавиатуру, если она была видна, чтобы высота оставалась эталонной
-  function wrapThemeToggle() {
-    if (typeof toggleThemeSetting !== "function" || toggleThemeSetting._v30Wrapped) return;
-    const _origTheme = toggleThemeSetting;
-    toggleThemeSetting = function() {
-      const wasOpen = (typeof portKbdVis !== "undefined" && portKbdVis && !(typeof portKbdLock !== "undefined" && portKbdLock));
-      _origTheme.apply(this, arguments);
-      if (wasOpen && typeof togglePortKbd === "function") {
-        setTimeout(() => {
-          togglePortKbd();
-          togglePortKbd();
-        }, 15);
-      }
-    };
-    toggleThemeSetting._v30Wrapped = true;
-  }
-
-  window.addEventListener("DOMContentLoaded", wrapThemeToggle);
-  setTimeout(wrapThemeToggle, 100);
+  window.addEventListener("orientationchange", function() {
+    setTimeout(function() { if (typeof fitStage === "function") fitStage(); }, 150);
+    setTimeout(function() { if (typeof fitStage === "function") fitStage(); }, 400);
+  });
 })();
 </script>
 </body>
