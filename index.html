@@ -431,36 +431,6 @@ html, body {
   right: env(safe-area-inset-right, 0px) !important;
 }
 
-/* === FINAL iOS PWA v8 PATCH === */
-#root {
-  position: fixed !important;
-  top: calc(env(safe-area-inset-top, 59px) + 12px) !important;
-  bottom: env(safe-area-inset-bottom, 0px) !important;
-  height: calc(100dvh - env(safe-area-inset-top, 59px) - 12px - env(safe-area-inset-bottom, 0px)) !important;
-  background: #000000 !important;
-  box-shadow: 0 0 0 100vmax #000000 !important;
-}
-#rules-full-overlay {
-  position: fixed !important;
-  top: calc(env(safe-area-inset-top, 59px) + 12px) !important;
-  bottom: 0px !important;
-  height: calc(100dvh - env(safe-area-inset-top, 59px) - 12px) !important;
-  background: #FFEA00 !important;
-  box-shadow: 0 0 0 100vmax #000000 !important;
-}
-#rules-full-overlay .rf-list {
-  flex: 1 !important;
-  height: auto !important;
-  padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 12px) !important;
-}
-#sp-mute, #sp-gear {
-  bottom: 4.5% !important;
-  top: auto !important;
-}
-#splash-hint {
-  bottom: 4.5% !important;
-  top: auto !important;
-}
 </style>
 <!-- TURBO_HEAD -->
 <script>
@@ -490,6 +460,80 @@ html, body {
   document.addEventListener("visibilitychange", function() { if (document.hidden) window.__killIntroNow(); });
   window.addEventListener("blur", window.__killIntroNow);
   window.addEventListener("pagehide", window.__killIntroNow);
+})();
+</script>
+<style id="ios-final-override">
+html, body {
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #000000 !important;
+  overflow: hidden !important;
+}
+#root {
+  position: fixed !important;
+  top: calc(env(safe-area-inset-top, 59px) + 12px) !important;
+  left: env(safe-area-inset-left, 0px) !important;
+  right: env(safe-area-inset-right, 0px) !important;
+  bottom: env(safe-area-inset-bottom, 0px) !important;
+  width: auto !important;
+  height: auto !important;
+  background: #000000 !important;
+  box-shadow: 0 0 0 100vmax #000000 !important;
+}
+#stage, #stage.port, #port-grid {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  box-sizing: border-box !important;
+}
+/* Убираем чёрную полосу снизу в Правилах игры — жёлтый фон до самой кромки экрана */
+#rules-full-overlay {
+  position: fixed !important;
+  top: calc(env(safe-area-inset-top, 59px) + 12px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  background: #FFEA00 !important;
+  box-shadow: 0 0 0 100vmax #000000 !important;
+}
+#rules-full-overlay .rf-list {
+  flex: 1 1 auto !important;
+  height: auto !important;
+  max-height: none !important;
+  background: #FFEA00 !important;
+  padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 16px) !important;
+}
+/* Эталонная высота кнопок и надписи на заставке */
+#sp-mute, #sp-gear {
+  bottom: 4.5% !important;
+  top: auto !important;
+}
+#splash-hint {
+  bottom: 4.5% !important;
+  top: auto !important;
+}
+</style>
+<script>
+// Жёстко подгоняем высоту #stage под реальную высоту #root (чтобы влезли оба ряда клавиатуры и итоговые строки)
+(function() {
+  function syncRootHeight() {
+    const r = document.getElementById('root');
+    const st = document.getElementById('stage');
+    if (r && st) {
+      const h = r.getBoundingClientRect().height;
+      const w = r.getBoundingClientRect().width;
+      if (h > 100) {
+        st.style.setProperty('height', h + 'px', 'important');
+        st.style.setProperty('width', w + 'px', 'important');
+      }
+    }
+  }
+  window.addEventListener('load', () => { syncRootHeight(); setTimeout(syncRootHeight, 100); setTimeout(syncRootHeight, 350); });
+  window.addEventListener('resize', syncRootHeight);
 })();
 </script>
 </head>
