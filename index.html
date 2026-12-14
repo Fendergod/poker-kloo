@@ -2211,5 +2211,50 @@ html, body {
   text-align: left !important;
 }
 </style>
+
+<style id="ios-v26-kbd-height-lock">
+#port-kbd-overlay {
+  height: calc((100% / 23) * 4) !important;
+  max-height: calc((100% / 23) * 4) !important;
+  min-height: calc((100% / 23) * 4) !important;
+}
+</style>
+<script id="ios-v26-theme-kbd-sync">
+(function() {
+  function syncKbdAfterTheme() {
+    if (typeof fitStage === "function") {
+      requestAnimationFrame(() => {
+        const pk = document.getElementById("port-kbd-overlay");
+        const pg = document.getElementById("port-grid");
+        if (pk && pg && pk.style.display !== "none") {
+          const h = pg.clientHeight;
+          if (h > 0) {
+            const exactH = Math.round((h / 23) * 4) + "px";
+            pk.style.setProperty("height", exactH, "important");
+            pk.style.setProperty("max-height", exactH, "important");
+            pk.style.setProperty("min-height", exactH, "important");
+          }
+        }
+      });
+    }
+  }
+
+  if (typeof buildUI === "function") {
+    const _origBuild = buildUI;
+    buildUI = function() {
+      _origBuild.apply(this, arguments);
+      syncKbdAfterTheme();
+    };
+  }
+  if (typeof fitStage === "function") {
+    const _origFit = fitStage;
+    fitStage = function() {
+      _origFit.apply(this, arguments);
+      syncKbdAfterTheme();
+    };
+  }
+  window.addEventListener("DOMContentLoaded", syncKbdAfterTheme);
+})();
+</script>
 </body>
 </html>
