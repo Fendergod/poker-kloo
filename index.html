@@ -1209,7 +1209,7 @@ exitLeaderView = function() {
 };
 
 </script>
-<div id="rules-full-overlay" style="display: none; top: calc(env(safe-area-inset-top, 59px) + 20px) !important; bottom: 0px !important; padding-bottom: 12px !important; height: auto !important; background: #FFF200 !important; flex-direction: column !important;">
+<div id="rules-full-overlay" style="display: none; top: calc(env(safe-area-inset-top, 59px) + 20px) !important; bottom: -10px !important; padding-bottom: 22px !important; height: auto !important; background: #FFF200 !important; flex-direction: column !important;">
   <div class="rf-hdr">ПРАВИЛА ИГРЫ<button id="rules-close-btn" onclick="toggleRules()">✕</button></div>
   <div class="rf-sub">Игра состоит из "ШКОЛЫ" и остального набора игр.</div>
   <div class="rf-list" style="flex: 1 1 auto !important; height: auto !important; max-height: none !important; background: #FFF200 !important;">
@@ -1981,9 +1981,15 @@ html, body {
 
 <style id="ios-v15-kbd-fix">
 #turbo-ru-kbd {
-  bottom: 0px !important;
-  padding-bottom: calc(env(safe-area-inset-bottom, 34px) + 6px) !important;
+  bottom: -4px !important;
+  padding-top: 6px !important;
+  padding-bottom: 10px !important;
   background: #181A1F !important;
+}
+#turbo-ru-kbd button {
+  min-height: 44px !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
 }
 </style>
 <script>
