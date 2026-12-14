@@ -17,7 +17,8 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font
 #root { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; background: #000; position: relative; }
 #stage { background: #000; position: relative; overflow: hidden; display: flex; }
 #stage.land { border: 1px solid #FFF; flex-direction: row; padding: 1px; gap: 4px; }
-#stage.port { border: 2px solid #FFF; flex-direction: column; padding: 2px; }
+#stage.port { border: 2px solid #FFF; flex-direction: column; padding: 2px; overflow: hidden !important; }
+#stage.port > div { min-height: 0 !important; }
 #splash { position: fixed; inset: 0; background: #000; z-index: 900; display: flex; align-items: center; justify-content: center; }
 #splash img { width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
 #splash-hint {
@@ -498,7 +499,7 @@ html, body {
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
       <button class="m-btn" style="background:#1565C0" onclick="exitChoice('save')">СОХРАНИТЬ</button>
       <button class="m-btn" style="background:#6A1B9A" onclick="exitChoice('load')">ЗАГРУЗИТЬ</button>
-      <button class="m-btn" style="background:#F5C842; color:#000; grid-column:1/3" onclick="exitChoice('menu')">ГЛАВНОЕ МЕНЮ</button>
+      
       <button class="m-btn" style="background:#D50000" onclick="exitChoice('exit')">ВЫЙТИ</button>
       <button class="m-btn" style="background:#008040" onclick="exitChoice('stay')">ОСТАТЬСЯ</button>
     </div>
@@ -1914,6 +1915,7 @@ exitLeaderView = function() {
     updateSplashUI();
   }
 })();
+window.addEventListener('load', () => { setTimeout(() => { if(typeof fitStage==='function') fitStage(); if(typeof adjustAllNames==='function') adjustAllNames(); }, 120); });
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
