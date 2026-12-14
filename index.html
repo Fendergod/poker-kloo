@@ -2212,10 +2212,52 @@ html, body {
 }
 </style>
 
-<script id="ios-v29-sun-fix">
+<style id="ios-v30-portrait-lock-css">
+@media screen and (orientation: landscape) {
+  html, body {
+    position: fixed !important;
+    width: 100vh !important;
+    height: 100vw !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) rotate(-90deg) !important;
+    transform-origin: center center !important;
+    overflow: hidden !important;
+  }
+}
+</style>
+<script id="ios-v30-master-script">
 (function() {
+  // 1. Жёстко блокируем горизонтальный режим с самой первой миллисекунды загрузки (заставка + игра)
+  try {
+    const raw = localStorage.getItem("poker_cfg");
+    const cfg = raw ? JSON.parse(raw) : {};
+    cfg.orient = "portrait";
+    localStorage.setItem("poker_cfg", JSON.stringify(cfg));
+  } catch (e) {}
+
+  if (typeof getCfg === "function") {
+    const _origGetCfgOrient = getCfg;
+    getCfg = function() {
+      const c = _origGetCfgOrient();
+      c.orient = "portrait";
+      return c;
+    };
+  }
+  if (typeof setCfg === "function") {
+    const _origSetCfgOrient = setCfg;
+    setCfg = function(patch) {
+      if (patch && typeof patch === "object") patch.orient = "portrait";
+      return _origSetCfgOrient(patch);
+    };
+  }
+  if (screen.orientation && screen.orientation.lock) {
+    screen.orientation.lock("portrait").catch(() => {});
+  }
+
+  // 2. Перехватываем toggleThemeSetting() (кнопка солнца): мгновенно переоткрываем клавиатуру, если она была видна, чтобы высота оставалась эталонной
   function wrapThemeToggle() {
-    if (typeof toggleThemeSetting !== "function" || toggleThemeSetting._v29Wrapped) return;
+    if (typeof toggleThemeSetting !== "function" || toggleThemeSetting._v30Wrapped) return;
     const _origTheme = toggleThemeSetting;
     toggleThemeSetting = function() {
       const wasOpen = (typeof portKbdVis !== "undefined" && portKbdVis && !(typeof portKbdLock !== "undefined" && portKbdLock));
@@ -2224,10 +2266,10 @@ html, body {
         setTimeout(() => {
           togglePortKbd();
           togglePortKbd();
-        }, 10);
+        }, 15);
       }
     };
-    toggleThemeSetting._v29Wrapped = true;
+    toggleThemeSetting._v30Wrapped = true;
   }
 
   window.addEventListener("DOMContentLoaded", wrapThemeToggle);
