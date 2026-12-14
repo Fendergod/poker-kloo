@@ -22,14 +22,14 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font
 #splash { position: fixed; inset: 0; background: #000; z-index: 900; display: flex; align-items: center; justify-content: center; }
 #splash img { width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
 #splash-hint {
-  position: absolute; left: 18%; right: 18%; bottom: 5.2%; height: 11%; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.15;
+  position: absolute; left: 18%; right: 18%; bottom: 2.2%; height: clamp(48px, 6.8vh, 72px); display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.15;
   font-size: clamp(14px, 2.3vh, 26px); font-weight: bold; letter-spacing: 2px;
   color: #F5D77F; text-shadow: 2px 2px 4px #000; pointer-events: none;
   animation: pulseHint 2.2s infinite ease-in-out;
 }
 @keyframes pulseHint { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
 .sp-btn {
-  position: absolute; bottom: 3.5%; width: clamp(48px, 6.8vh, 72px); height: clamp(48px, 6.8vh, 72px);
+  position: absolute; bottom: 2.2%; width: clamp(48px, 6.8vh, 72px); height: clamp(48px, 6.8vh, 72px);
   background: rgba(15,15,15,0.78); border: 2.5px solid rgba(245,215,127,0.88); border-radius: 12px;
   display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 910;
 }
@@ -44,7 +44,7 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font
 #land-right { flex: 24; height: 100%; position: relative; }
 #land-pad { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(6, 1fr); gap: 2px; }
 #land-rules { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: none; z-index: 10; cursor: pointer; }
-#port-grid { width: 100%; height: 100%; position: relative; display: grid; grid-template-columns: 48% repeat(4, 13%); overflow: hidden; }
+#port-grid { width: 100% !important; height: 100% !important; max-height: 100% !important; position: relative; display: grid; grid-template-columns: 48% repeat(4, 13%); grid-template-rows: repeat(24, minmax(0, 1fr)) !important; overflow: hidden !important; }
 #port-top-left { grid-column: 1; grid-row: 1 / 3; z-index: 5; background: #000; display: flex; align-items: center; justify-content: space-between; padding: 1px 3px; gap: 2px; }
 #port-top-left img { height: 96%; width: 32%; object-fit: contain; cursor: pointer; }
 #port-kbd-btn.locked { border: 2px solid #D50000 !important; border-radius: 14px; }
@@ -374,7 +374,7 @@ html, body { width: 100%; height: 100%; background: #000; overflow: hidden; font
 }
 
 
-#rules-full-overlay { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100% !important; background: #FFF200 !important; color: #000 !important; z-index: 980; display: none; flex-direction: column; border: none !important; padding: 0 !important; margin: 0 !important; }
+#rules-full-overlay { position: fixed !important; top: calc(env(safe-area-inset-top, 59px) + 12px) !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100% !important; height: auto !important; background: #FFF200 !important; color: #000 !important; box-shadow: 0 0 0 100vmax #000 !important; z-index: 980; display: none; flex-direction: column; border: none !important; padding: 0 !important; margin: 0 !important; }
 .rf-hdr { background: #000; color: #FFEA00; font-family: 'ImpactLocal', sans-serif; display: flex; align-items: center; justify-content: center; position: relative; height: 7.5vh; font-size: clamp(22px, 4.8vh, 46px); letter-spacing: 1px; flex-shrink: 0; }
 #rules-close-btn { position: absolute; right: 1vw; top: 50%; transform: translateY(-50%); width: 5.5vh; height: 5.5vh; background: #FFF; color: #000; border: 2px solid #000; border-radius: 6px; font-size: 3.4vh; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .rf-sub { text-align: center; font-family: 'ImpactLocal', sans-serif; color: #000; font-size: clamp(16px, 3.2vh, 32px); padding: 0.6vh 1vw 0.2vh; flex-shrink: 0; text-decoration: underline; text-underline-offset: 3px; }
@@ -460,80 +460,6 @@ html, body {
   document.addEventListener("visibilitychange", function() { if (document.hidden) window.__killIntroNow(); });
   window.addEventListener("blur", window.__killIntroNow);
   window.addEventListener("pagehide", window.__killIntroNow);
-})();
-</script>
-<style id="ios-final-override">
-html, body {
-  width: 100% !important;
-  height: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  background: #000000 !important;
-  overflow: hidden !important;
-}
-#root {
-  position: fixed !important;
-  top: calc(env(safe-area-inset-top, 59px) + 12px) !important;
-  left: env(safe-area-inset-left, 0px) !important;
-  right: env(safe-area-inset-right, 0px) !important;
-  bottom: env(safe-area-inset-bottom, 0px) !important;
-  width: auto !important;
-  height: auto !important;
-  background: #000000 !important;
-  box-shadow: 0 0 0 100vmax #000000 !important;
-}
-#stage, #stage.port, #port-grid {
-  width: 100% !important;
-  height: 100% !important;
-  max-height: 100% !important;
-  box-sizing: border-box !important;
-}
-/* Убираем чёрную полосу снизу в Правилах игры — жёлтый фон до самой кромки экрана */
-#rules-full-overlay {
-  position: fixed !important;
-  top: calc(env(safe-area-inset-top, 59px) + 12px) !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  width: 100% !important;
-  height: auto !important;
-  background: #FFEA00 !important;
-  box-shadow: 0 0 0 100vmax #000000 !important;
-}
-#rules-full-overlay .rf-list {
-  flex: 1 1 auto !important;
-  height: auto !important;
-  max-height: none !important;
-  background: #FFEA00 !important;
-  padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 16px) !important;
-}
-/* Эталонная высота кнопок и надписи на заставке */
-#sp-mute, #sp-gear {
-  bottom: 4.5% !important;
-  top: auto !important;
-}
-#splash-hint {
-  bottom: 4.5% !important;
-  top: auto !important;
-}
-</style>
-<script>
-// Жёстко подгоняем высоту #stage под реальную высоту #root (чтобы влезли оба ряда клавиатуры и итоговые строки)
-(function() {
-  function syncRootHeight() {
-    const r = document.getElementById('root');
-    const st = document.getElementById('stage');
-    if (r && st) {
-      const h = r.getBoundingClientRect().height;
-      const w = r.getBoundingClientRect().width;
-      if (h > 100) {
-        st.style.setProperty('height', h + 'px', 'important');
-        st.style.setProperty('width', w + 'px', 'important');
-      }
-    }
-  }
-  window.addEventListener('load', () => { syncRootHeight(); setTimeout(syncRootHeight, 100); setTimeout(syncRootHeight, 350); });
-  window.addEventListener('resize', syncRootHeight);
 })();
 </script>
 </head>
