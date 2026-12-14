@@ -1209,7 +1209,7 @@ exitLeaderView = function() {
 };
 
 </script>
-<div id="rules-full-overlay" style="display: none; top: calc(env(safe-area-inset-top, 59px) + 20px) !important; bottom: 0px !important; padding-bottom: env(safe-area-inset-bottom, 34px) !important; height: calc(100lvh - env(safe-area-inset-top, 59px) - 20px) !important; background: #FFF200 !important; flex-direction: column !important;">
+<div id="rules-full-overlay" style="display: none; top: calc(env(safe-area-inset-top, 59px) + 20px) !important; bottom: 0px !important; padding-bottom: 12px !important; height: auto !important; background: #FFF200 !important; flex-direction: column !important;">
   <div class="rf-hdr">ПРАВИЛА ИГРЫ<button id="rules-close-btn" onclick="toggleRules()">✕</button></div>
   <div class="rf-sub">Игра состоит из "ШКОЛЫ" и остального набора игр.</div>
   <div class="rf-list" style="flex: 1 1 auto !important; height: auto !important; max-height: none !important; background: #FFF200 !important;">
@@ -1929,7 +1929,7 @@ html, body {
   position: fixed !important;
   inset: 0 !important;
   width: 100% !important;
-  height: 100lvh !important;
+  height: 100% !important;
   margin: 0 !important;
   padding: 0 !important;
   overflow: hidden !important;
@@ -1940,7 +1940,7 @@ html, body {
   position: fixed !important;
   inset: 0 !important;
   width: 100% !important;
-  height: 100lvh !important;
+  height: 100% !important;
   background-size: cover !important;
   background-position: center center !important;
 }
@@ -1951,7 +1951,7 @@ html, body {
   right: 0 !important;
   bottom: 0 !important;
   width: 100% !important;
-  height: calc(100lvh - env(safe-area-inset-top, 59px) - 20px) !important;
+  height: calc(100% - env(safe-area-inset-top, 59px) - 20px) !important;
   background: #000000 !important;
   box-shadow: 0 0 0 100vmax #000000 !important;
 }
@@ -1976,6 +1976,31 @@ html, body {
     obs.observe(document.body, { childList: true, subtree: true });
   });
   window.addEventListener('scroll', () => { if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0); }, { passive: true });
+})();
+</script>
+
+<style id="ios-v15-kbd-fix">
+#turbo-ru-kbd {
+  bottom: 0px !important;
+  padding-bottom: calc(env(safe-area-inset-bottom, 34px) + 6px) !important;
+  background: #181A1F !important;
+}
+</style>
+<script>
+// Окрашиваем системную зону под полоской Home в жёлтый (#FFF200) при открытии Правил и обратно в чёрный при закрытии
+(function() {
+  const syncRulesBg = () => {
+    const r = document.getElementById('rules-full-overlay');
+    const isOpen = r && r.style.display === 'flex';
+    document.documentElement.style.setProperty('background', isOpen ? '#FFF200' : '#000000', 'important');
+    document.body.style.setProperty('background', isOpen ? '#FFF200' : '#000000', 'important');
+  };
+  const rObs = new MutationObserver(syncRulesBg);
+  window.addEventListener('DOMContentLoaded', () => {
+    const r = document.getElementById('rules-full-overlay');
+    if (r) rObs.observe(r, { attributes: true, attributeFilter: ['style'] });
+    syncRulesBg();
+  });
 })();
 </script>
 </body>
