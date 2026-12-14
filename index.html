@@ -2109,5 +2109,78 @@ html, body {
   });
 })();
 </script>
+
+<style id="ios-v23-settings-style">
+#modal-settings .modal-box {
+  padding-top: 22px !important;
+  padding-bottom: 22px !important;
+}
+</style>
+<script id="ios-v23-settings-script">
+(function() {
+  // 1. Жёстко включаем автопереход навсегда
+  try {
+    const raw = localStorage.getItem("poker_cfg");
+    const cfg = raw ? JSON.parse(raw) : {};
+    cfg.auto = true;
+    cfg.autoNext = true;
+    cfg.autoStep = true;
+    localStorage.setItem("poker_cfg", JSON.stringify(cfg));
+  } catch (e) {}
+
+  if (typeof getCfg === "function") {
+    const _origGetCfg = getCfg;
+    getCfg = function() {
+      const c = _origGetCfg();
+      c.auto = true;
+      c.autoNext = true;
+      c.autoStep = true;
+      return c;
+    };
+  }
+
+  // 2. Убираем 3 лишних тумблера и форматируем текст оставшегося тумблера строго по макету
+  function cleanSettingsModal() {
+    const box = document.querySelector("#modal-settings .modal-box");
+    if (!box) return;
+
+    const rows = Array.from(box.children).filter(el => el.querySelector && el.querySelector("input[type='checkbox'], .sw, .switch, .tgl"));
+    const candidates = rows.length ? rows : Array.from(box.querySelectorAll("div")).filter(d => d.parentElement === box);
+
+    candidates.forEach(row => {
+      const txt = (row.textContent || "").toUpperCase();
+      if (txt.includes("СВЕТЛАЯ") || txt.includes("ТЁМНАЯ") || txt.includes("РУЧНОЙ") || txt.includes("ПЕРЕХОД") || txt.includes("ЗВУК")) {
+        row.style.setProperty("display", "none", "important");
+      } else if (txt.includes("1-Й РУКИ") || txt.includes("СУММА")) {
+        row.style.setProperty("display", "flex", "important");
+        row.style.setProperty("margin", "14px 0", "important");
+        // Меняем порядок строк на "С 1-Й РУКИ / СУММА : ДА" и "С 1-Й РУКИ / СУММА : НЕТ"
+        const spans = row.querySelectorAll("span, div, label");
+        spans.forEach(s => {
+          if (s.children.length === 0) {
+            const t = s.textContent.trim().toUpperCase();
+            if (t.includes("ДА")) {
+              s.innerHTML = "С 1-Й РУКИ<br>СУММА : ДА";
+              s.style.setProperty("line-height", "1.2", "important");
+            } else if (t.includes("НЕТ")) {
+              s.innerHTML = "С 1-Й РУКИ<br>СУММА : НЕТ";
+              s.style.setProperty("line-height", "1.2", "important");
+            }
+          }
+        });
+      }
+    });
+  }
+
+  const sObs = new MutationObserver(cleanSettingsModal);
+  window.addEventListener("DOMContentLoaded", () => {
+    cleanSettingsModal();
+    const ms = document.getElementById("modal-settings");
+    if (ms) sObs.observe(ms, { childList: true, subtree: true, attributes: true });
+    setTimeout(cleanSettingsModal, 100);
+    setTimeout(cleanSettingsModal, 400);
+  });
+})();
+</script>
 </body>
 </html>
