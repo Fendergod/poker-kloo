@@ -1488,10 +1488,10 @@ exitLeaderView = function() {
     if (autoLbl) autoLbl.innerHTML = "АВТО<br>ПЕРЕХОД";
 
     const sumYes = document.getElementById("lbl-sum-yes");
-    if (sumYes) sumYes.innerHTML = "СУММА<br><span style=\"white-space:nowrap\">С 1-Й РУКИ:</span><br>ДА";
+    if (sumYes) sumYes.innerHTML = "С 1-Й РУКИ<br>СУММА : ДА";
 
     const sumNo = document.getElementById("lbl-sum-no");
-    if (sumNo) sumNo.innerHTML = "СУММА<br><span style=\"white-space:nowrap\">С 1-Й РУКИ:</span><br>НЕТ";
+    if (sumNo) sumNo.innerHTML = "С 1-Й РУКИ<br>СУММА : НЕТ";
   }
 
   if (typeof syncSettingsUI === "function") {
@@ -2193,6 +2193,22 @@ html, body {
 #modal-settings .set-row > div:last-child {
   text-align: left !important;
   line-height: 1.25 !important;
+}
+</style>
+
+<style id="ios-v25-lbl-exact">
+#lbl-sum-yes, #lbl-sum-no {
+  font-family: 'BookmanLocal', Georgia, serif !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0.3px !important;
+}
+#lbl-sum-yes {
+  text-align: right !important;
+}
+#lbl-sum-no {
+  text-align: left !important;
 }
 </style>
 </body>
