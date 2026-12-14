@@ -2010,18 +2010,6 @@ html, body {
 })();
 </script>
 
-<style id="ios-v27-kbd-lock-size">
-#port-kbd-overlay {
-  position: absolute !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  height: 16.3% !important;
-  min-height: 16.3% !important;
-  max-height: 16.3% !important;
-  z-index: 40 !important;
-}
-</style>
 <script id="ios-v20-master-grid">
 (function() {
   const targetNames = new Set([
@@ -2041,7 +2029,6 @@ html, body {
 
     if (kbdVisible) {
       pg.style.setProperty('grid-template-rows', '1.35fr 1.1fr repeat(23, minmax(0, 1fr))', 'important');
-      if (kbdEl) kbdEl.style.setProperty('display', 'grid', 'important');
     } else {
       pg.style.setProperty('grid-template-rows', '1.35fr 1.1fr repeat(17, minmax(0, 1fr)) 0.82fr 0.82fr 0.9fr 0.95fr', 'important');
     }
@@ -2054,36 +2041,29 @@ html, body {
     });
   }
 
-  // Перехватываем fitStage и buildUI, чтобы при нажатии на солнце (смене темы) геометрия не сбивалась
-  function hookRenderers() {
-    if (typeof fitStage === 'function' && !fitStage._v27Hooked) {
-      const _origFit = fitStage;
-      fitStage = function() {
-        _origFit.apply(this, arguments);
-        applyPortGridAndFonts();
-      };
-      fitStage._v27Hooked = true;
-    }
-    if (typeof buildUI === 'function' && !buildUI._v27Hooked) {
-      const _origBuild = buildUI;
-      buildUI = function() {
-        _origBuild.apply(this, arguments);
-        applyPortGridAndFonts();
-      };
-      buildUI._v27Hooked = true;
-    }
-  }
-
+  const obs = new MutationObserver(applyPortGridAndFonts);
   window.addEventListener('DOMContentLoaded', () => {
-    hookRenderers();
     applyPortGridAndFonts();
-    setTimeout(() => { hookRenderers(); applyPortGridAndFonts(); }, 80);
-    setTimeout(() => { hookRenderers(); applyPortGridAndFonts(); }, 300);
+    const root = document.getElementById('root');
+    if (root) obs.observe(root, { childList: true, subtree: true, attributes: true });
+    setTimeout(applyPortGridAndFonts, 100);
+    setTimeout(applyPortGridAndFonts, 400);
   });
-  window.addEventListener('click', () => {
-    hookRenderers();
-    setTimeout(applyPortGridAndFonts, 0);
-    setTimeout(applyPortGridAndFonts, 50);
+
+  // При нажатии на кнопку солнца (смена темы) повторяем скрытие/открытие клавиатуры, если она была открыта
+  document.addEventListener('click', (e) => {
+    const kbdBtn = e.target.closest('#port-kbd-overlay button, #port-kbd-overlay .kp-btn, #port-kbd-overlay [data-kp]');
+    if (kbdBtn && kbdBtn.innerHTML.includes('circle cx="18" cy="18"')) {
+      setTimeout(() => {
+        if (typeof portKbdVis !== 'undefined' && portKbdVis && typeof togglePortKbd === 'function') {
+          togglePortKbd();
+          togglePortKbd();
+        }
+        applyPortGridAndFonts();
+      }, 20);
+      return;
+    }
+    setTimeout(applyPortGridAndFonts, 20);
   }, true);
 })();
 </script>
@@ -2245,49 +2225,5 @@ html, body {
 }
 </style>
 
-<style id="ios-v26-kbd-height-lock">
-#port-kbd-overlay {
-  height: calc((100% / 23) * 4) !important;
-  max-height: calc((100% / 23) * 4) !important;
-  min-height: calc((100% / 23) * 4) !important;
-}
-</style>
-<script id="ios-v26-theme-kbd-sync">
-(function() {
-  function syncKbdAfterTheme() {
-    if (typeof fitStage === "function") {
-      requestAnimationFrame(() => {
-        const pk = document.getElementById("port-kbd-overlay");
-        const pg = document.getElementById("port-grid");
-        if (pk && pg && pk.style.display !== "none") {
-          const h = pg.clientHeight;
-          if (h > 0) {
-            const exactH = Math.round((h / 23) * 4) + "px";
-            pk.style.setProperty("height", exactH, "important");
-            pk.style.setProperty("max-height", exactH, "important");
-            pk.style.setProperty("min-height", exactH, "important");
-          }
-        }
-      });
-    }
-  }
-
-  if (typeof buildUI === "function") {
-    const _origBuild = buildUI;
-    buildUI = function() {
-      _origBuild.apply(this, arguments);
-      syncKbdAfterTheme();
-    };
-  }
-  if (typeof fitStage === "function") {
-    const _origFit = fitStage;
-    fitStage = function() {
-      _origFit.apply(this, arguments);
-      syncKbdAfterTheme();
-    };
-  }
-  window.addEventListener("DOMContentLoaded", syncKbdAfterTheme);
-})();
-</script>
 </body>
 </html>
